@@ -2,13 +2,15 @@
 
 **AI316B SSED, Set B** — Vishal Prajapati, 2400291530214
 
-[GitHub fork](https://github.com/VishalPrajapati3112/SSED-ESE-Set-B) · [Deployment and test evidence](evidence/) · [Grafana dashboard export](evidence/dashboard-export.json)
+[GitHub fork](https://github.com/VishalPrajapati3112/SSED-ESE-Set-B) · [Pull request #11](https://github.com/atindeRR/SSED-ESE-Set-B/pull/11) · [Combined Word report](SSED-Set-B-2400291530214.docx) · [Evidence](evidence/) · [Grafana export](evidence/dashboard-export.json)
 
 Angular 18 calls relative `/api` paths. Nginx serves the compiled frontend and forwards API requests to `backend:8080`. Spring Boot 3.3.5 uses JDBC to save validated orders in MySQL 8.4. Prometheus scrapes the same backend that handles orders. Grafana reads Prometheus and evaluates the latency alert.
 
 ### Observed run on 18 December 2026
 
 All five Pods were Ready and the database PVC was Bound. The browser received HTTP 201 for a Margherita Pizza order. Its row survived replacement of the MySQL Pod. During controlled traffic, the sampled request rate was 1.612 requests/s, p95 was 1.763 s and the HTTP 5xx rate was 0.0451 errors/s. The alert entered [Pending](evidence/alert-pending.png) at 14:02:10 IST and [Firing](evidence/alert-firing.png) at 14:04:10 IST. The demo routes were then disabled. See the [dashboard screenshot](evidence/08-dashboard.png) and [deployment output](evidence/cluster.txt).
+
+The rule [returned to Normal](evidence/alert-recovered.png) at 14:09:10 IST after the test. The corresponding [evaluation record](evidence/alert-recovered.json) shows healthy execution.
 
 ## Run the published images
 
