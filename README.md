@@ -1,6 +1,16 @@
 # Campus Eats on Kubernetes
 
-**AI316B SSED, Set B** — Vishal Prajapati, 2400291530214
+## Student details
+
+| Field | Details |
+| --- | --- |
+| Name | Vishal Prajapati |
+| University roll number | 2400291530214 |
+| Branch and Section | AI/ML – C |
+| Subject | SSED |
+| Course code | AI316B |
+| Set | B |
+| Date | 18/12/2026 |
 
 [GitHub fork](https://github.com/VishalPrajapati3112/SSED-ESE-Set-B) · [Pull request #11](https://github.com/atindeRR/SSED-ESE-Set-B/pull/11) · [Combined Word report](SSED-Set-B-2400291530214.docx) · [Evidence](evidence/) · [Grafana export](evidence/dashboard-export.json)
 
