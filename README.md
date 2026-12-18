@@ -12,6 +12,37 @@ All five Pods were Ready and the database PVC was Bound. The browser received HT
 
 The rule [returned to Normal](evidence/alert-recovered.png) at 14:09:10 IST after the test. The corresponding [evaluation record](evidence/alert-recovered.json) shows healthy execution.
 
+## Docker Hub publication
+
+Both tags were visible while signed out. Each screenshot shows the pull command, platform, compressed size and abbreviated Linux manifest digest.
+
+| Image | Docker Hub Tags page | Screenshot | Linux/amd64 digest prefix |
+| --- | --- | --- | --- |
+| `vishalprajapati214/food-ui:set-b-v1` | [Frontend tags](https://hub.docker.com/r/vishalprajapati214/food-ui/tags) | [Angular and Nginx](evidence/dockerhub-ui.png) | `4ef403b29476` |
+| `vishalprajapati214/food-api:set-b-v1` | [Backend tags](https://hub.docker.com/r/vishalprajapati214/food-api/tags) | [Spring Boot](evidence/dockerhub-api.png) | `046ee1c188d3` |
+
+The [Docker CLI screenshot](evidence/images.png) shows the top-level OCI index digests. Docker Hub lists the platform manifests inside those indexes. Run these read-only commands to compare both levels without rebuilding.
+
+```powershell
+docker buildx imagetools inspect vishalprajapati214/food-ui:set-b-v1
+docker buildx imagetools inspect vishalprajapati214/food-api:set-b-v1
+```
+
+## Evidence by task
+
+| Check | Screenshots and records |
+| --- | --- |
+| Kubernetes | [Pods, Services and PVC](evidence/00-cluster.png), [health checks, ConfigMap and Secrets](evidence/verify.png) |
+| Browser and storage | [Menu](evidence/01-menu.png), [order confirmation](evidence/02-order.png), [saved SQL results](evidence/persistence.png) |
+| Monitoring | [Actuator](evidence/03-metrics.png), [target UP](evidence/04-target.png), [Grafana dashboard](evidence/08-dashboard.png) |
+| PromQL | [Request rate](evidence/05-rate.png), [p95 latency](evidence/06-latency.png), [5xx rate](evidence/07-errors.png) |
+| Alert | [Normal](evidence/alert-normal.png), [Pending](evidence/alert-pending.png), [Firing](evidence/alert-firing.png), [Recovered](evidence/alert-recovered.png) |
+| Grafana in Chrome | [Full test and recovery interval](evidence/dashboard-range.png), [rule configuration](evidence/grafana-rule.png), [state history](evidence/grafana-history.png) |
+
+The [recorded interval](http://127.0.0.1:13000/d/food-performance/food-ordering-application-performance?orgId=1&from=1797582540000&to=1797583200000) spans 13:59 to 14:10 IST on 18 December 2026. This link requires the original cluster and retained samples. The [rule history](http://127.0.0.1:13000/alerting/grafana/food-latency/view?tab=history) shows the transition from Pending to Alerting exactly 120 seconds later. The screenshots preserve both views after local history expires.
+
+The Prometheus graph axes show UTC. Grafana shows IST. The terminal checks were captured after disabling the test routes. The new backend Pod had fresh counters and no matching 5xx series. The earlier graphs and JSON preserve the controlled test.
+
 ## Run the published images
 
 Use PowerShell from the repository root with Docker Desktop in Linux container mode, Minikube, kubectl and a default StorageClass. The verification scripts use Python 3.10+ with the standard library. Start Docker Desktop and run the following on a fresh lab cluster.
