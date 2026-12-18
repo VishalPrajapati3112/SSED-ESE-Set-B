@@ -5,6 +5,16 @@ $work = Join-Path $PSScriptRoot "../.work"
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 foreach ($name in $Service) {
     $port = [int]($ports[$name].Split(':')[0])
+    # After a rollout, kubectl may still listen until its first request to the deleted Pod.
+    if ($name -eq 'backend' -and $Service.Count -eq 1) {
+        $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
+        if ($listeners.Port -contains $port) {
+            try {
+                $health = Invoke-RestMethod "http://127.0.0.1:$port/health" -TimeoutSec 4
+                if ($health.status -eq 'ok') { Write-Output "Backend is already online at port $port"; continue }
+            } catch { Start-Sleep -Seconds 2 }
+        }
+    }
     $taken = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() |
         Where-Object Port -eq $port
     if ($taken) { Write-Warning "Port $port is already in use. Skipping $name."; continue }
